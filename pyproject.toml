@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wordforge"
+version = "0.1.0"
+description = "Pure-Python Word document Jinja2 templating library"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Zinzan Gurney" }]
+requires-python = ">=3.11"
+keywords = ["docx", "word", "jinja2", "templating", "document", "pdf"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Office Suites",
+    "Topic :: Text Processing :: Markup :: XML",
+]
+dependencies = [
+    "lxml>=5.0.0",
+    "jinja2>=3.1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ZGurney/wordforge"
+Repository = "https://github.com/ZGurney/wordforge"
+Issues = "https://github.com/ZGurney/wordforge/issues"
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff", "hypothesis"]
+
+[dependency-groups]
+dev = ["pytest", "pytest-cov", "ruff", "hypothesis"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wordforge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: tests requiring LibreOffice (deselect with -m 'not slow')",
+    "integration: tests using real .docx assets",
+]
+
+[tool.ruff]
+src = ["src"]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
