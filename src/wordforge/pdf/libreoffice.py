@@ -50,7 +50,7 @@ class LibreOfficeConverter(PdfConverter):
             ]
 
             try:
-                result = subprocess.run(
+                subprocess.run(
                     cmd,
                     capture_output=True,
                     timeout=self._timeout,

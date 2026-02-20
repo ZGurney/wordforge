@@ -1,13 +1,10 @@
 """Tests for Pass 0: XML normalisation."""
 
-import io
 
-import pytest
 from lxml import etree
 
 from wordforge.xml.normalise import normalise
 from wordforge.xml.ns import (
-    W,
     W_BOOKMARK_END,
     W_BOOKMARK_START,
     W_DEL,
@@ -22,6 +19,7 @@ from wordforge.xml.ns import (
     W_SDT_CONTENT,
     W_T,
     XML_SPACE,
+    W,
     qn,
 )
 
@@ -85,7 +83,7 @@ def test_sdt_simple_unwrapped():
     """SDT with direct runs in sdtContent is unwrapped."""
     para = etree.Element(W_P, nsmap={"w": W})
     sdt = etree.SubElement(para, W_SDT)
-    sdt_pr = etree.SubElement(sdt, qn("sdtPr"))
+    etree.SubElement(sdt, qn("sdtPr"))
     sdt_content = etree.SubElement(sdt, W_SDT_CONTENT)
     r = etree.SubElement(sdt_content, W_R)
     t = etree.SubElement(r, W_T)
@@ -317,11 +315,11 @@ def test_rpr_change_stripped():
     para = etree.Element(W_P, nsmap={"w": W})
     r = etree.SubElement(para, W_R)
     rpr = etree.SubElement(r, W_RPR)
-    bold = etree.SubElement(rpr, qn("b"))
+    etree.SubElement(rpr, qn("b"))
     rpr_change = etree.SubElement(rpr, W_RPR_CHANGE)
     rpr_change.set(qn("id"), "1")
     rpr_change.set(qn("author"), "Author")
-    old_rpr = etree.SubElement(rpr_change, qn("rPr"))
+    etree.SubElement(rpr_change, qn("rPr"))
     t = etree.SubElement(r, W_T)
     t.text = "text"
 
@@ -419,7 +417,7 @@ def test_sdt_without_sdt_content():
     t_before = etree.SubElement(r_before, W_T)
     t_before.text = "before"
     # SDT with no sdtContent element at all (not even an empty one)
-    sdt = etree.SubElement(para, W_SDT)
+    etree.SubElement(para, W_SDT)
     r_after = etree.SubElement(para, W_R)
     t_after = etree.SubElement(r_after, W_T)
     t_after.text = "after"

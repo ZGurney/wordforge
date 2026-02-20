@@ -3,17 +3,14 @@
 from lxml import etree
 
 from .ns import (
-    W_BODY,
     W_BOOKMARK_END,
     W_BOOKMARK_START,
-    W_BR,
     W_DEL,
     W_DEL_TEXT,
     W_INS,
     W_P,
     W_PROOFERR,
     W_R,
-    W_RPR,
     W_RPR_CHANGE,
     W_SDT,
     W_SDT_CONTENT,

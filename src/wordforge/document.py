@@ -23,7 +23,7 @@ class Document:
         """Return the raw .docx bytes."""
         return self._data
 
-    def to_pdf(self, *, backend: "PdfConverter | None" = None) -> bytes:
+    def to_pdf(self, *, backend: PdfConverter | None = None) -> bytes:
         """Convert to PDF using *backend* (defaults to LibreOfficeConverter)."""
         if backend is None:
             from .pdf.libreoffice import LibreOfficeConverter

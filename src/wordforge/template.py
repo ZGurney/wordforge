@@ -6,11 +6,15 @@ import io
 import re
 import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from lxml import etree
 
-from .xml.ns import W_T
 from .xml.normalise import normalise
+from .xml.ns import W_T
+
+if TYPE_CHECKING:
+    from .document import Document
 
 # Matches {{ expr }} tokens; captures the inner expression
 _EXPR_RE = re.compile(r"\{\{(.*?)\}\}", re.DOTALL)
@@ -41,11 +45,11 @@ class Template:
         self._data = data
 
     @classmethod
-    def from_file(cls, path: str | Path) -> "Template":
+    def from_file(cls, path: str | Path) -> Template:
         return cls(Path(path).read_bytes())
 
     @classmethod
-    def from_bytes(cls, data: bytes) -> "Template":
+    def from_bytes(cls, data: bytes) -> Template:
         return cls(data)
 
     def variables(self) -> list[str]:
@@ -76,7 +80,7 @@ class Template:
         required = all_vars - conditional_vars
         return sorted(required)
 
-    def render(self, context: dict, *, strict: bool = False) -> "Document":
+    def render(self, context: dict, *, strict: bool = False) -> Document:
         """Render this template and return a Document."""
         from .document import Document
         from .jinja_env import make_env

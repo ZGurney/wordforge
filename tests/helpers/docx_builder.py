@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import io
 import zipfile
-from typing import Union
 
 from lxml import etree
 
@@ -78,7 +77,7 @@ def _make_run(text: str, rpr_attrs: dict | None = None) -> etree._Element:
 
 
 def _make_para(
-    content: Union[str, list[tuple[str, dict]]],
+    content: str | list[tuple[str, dict]],
     ppr_attrs: dict | None = None,
 ) -> etree._Element:
     """Build a <w:p> element.
@@ -89,7 +88,7 @@ def _make_para(
     """
     para = etree.Element(qn("p"), nsmap=_DOC_NSMAP)
     if ppr_attrs:
-        ppr = etree.SubElement(para, qn("pPr"))
+        etree.SubElement(para, qn("pPr"))
         # Simple pPr: just store as attributes for now
 
     if isinstance(content, str):
@@ -107,7 +106,7 @@ def _make_document_xml(body_elements: list[etree._Element]) -> bytes:
     body = etree.SubElement(doc, qn("body"))
     for elem in body_elements:
         body.append(elem)
-    sect_pr = etree.SubElement(body, qn("sectPr"))
+    etree.SubElement(body, qn("sectPr"))
     tree = etree.ElementTree(doc)
     buf = io.BytesIO()
     tree.write(buf, xml_declaration=True, encoding="UTF-8", standalone=True)
@@ -130,7 +129,7 @@ def _pack_docx(document_xml: bytes, extra_parts: dict[str, bytes] | None = None)
 
 # ── Public helpers ────────────────────────────────────────────────────────────
 
-def make_docx(paragraphs: list[Union[str, list[tuple[str, dict]]]]) -> bytes:
+def make_docx(paragraphs: list[str | list[tuple[str, dict]]]) -> bytes:
     """Build a minimal valid .docx with the given paragraphs.
 
     Args:
@@ -162,7 +161,7 @@ def make_docx_with_sdt(inner_text: str) -> bytes:
     """Build a .docx where the text is wrapped in a <w:sdt> content control."""
     para = etree.Element(qn("p"), nsmap=_DOC_NSMAP)
     sdt = etree.SubElement(para, qn("sdt"))
-    sdt_pr = etree.SubElement(sdt, qn("sdtPr"))
+    etree.SubElement(sdt, qn("sdtPr"))
     sdt_content = etree.SubElement(sdt, qn("sdtContent"))
     run = _make_run(inner_text)
     sdt_content.append(run)
@@ -229,17 +228,14 @@ def make_docx_with_header(body_text: str, header_text: str) -> bytes:
     doc_xml = _make_document_xml([body_para])
 
     # Add content type for header
+    _hdr_ct = "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"
     ct = _CONTENT_TYPES.replace(
         "</Types>",
         '  <Override PartName="/word/header1.xml"\n'
-        '    ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>\n'
+        f'    ContentType="{_hdr_ct}"/>\n'
         "</Types>",
     )
 
-    extra = {
-        "word/header1.xml": hdr_bytes,
-        # Override content types and rels
-    }
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("[Content_Types].xml", ct.encode())

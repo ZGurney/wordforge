@@ -4,30 +4,23 @@ from __future__ import annotations
 
 import copy
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from lxml import etree
-
 import jinja2
+from lxml import etree
 
 from ..exceptions import WordforgeError
 from .ns import (
     W_BR,
-    W_DRAWING,
-    W_FLD_CHAR,
-    W_FLD_SIMPLE,
     W_HYPERLINK,
-    W_INSTR_TEXT,
     W_NO_BREAK_HYPHEN,
-    W_P,
     W_PPR,
     W_R,
     W_RPR,
     W_T,
     W_TAB,
     XML_SPACE,
-    W,
     qn,
 )
 
@@ -92,7 +85,7 @@ def extract_spans(para: etree._Element) -> list[ParagraphElement]:
     return _merge_spans(elements)
 
 
-def render_paragraph(para: etree._Element, env: "Environment", context: dict) -> None:
+def render_paragraph(para: etree._Element, env: Environment, context: dict) -> None:
     """Render Jinja2 expressions in a paragraph (in-place).
 
     Hot path: if the paragraph contains no '{', skip all processing.
@@ -168,7 +161,7 @@ def _merge_spans(elements: list[ParagraphElement]) -> list[ParagraphElement]:
 
 def _render_elements(
     elements: list[ParagraphElement],
-    env: "Environment",
+    env: Environment,
     context: dict,
 ) -> list[ParagraphElement]:
     """Render Jinja2 expressions across a list of ParagraphElements."""
@@ -197,7 +190,7 @@ def _render_elements(
 
 def _render_span_group(
     spans: list[TextSpan],
-    env: "Environment",
+    env: Environment,
     context: dict,
 ) -> list[TextSpan]:
     """Render Jinja2 tokens within a consecutive group of TextSpans.

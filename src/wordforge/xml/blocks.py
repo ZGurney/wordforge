@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from lxml import etree
 
 from ..exceptions import BlockError, RenderError
-from .ns import W_P, W_T, W_TBL, W_TR
+from .ns import W_P, W_T, W_TBL
 
 if TYPE_CHECKING:
     from jinja2 import Environment
@@ -55,16 +55,17 @@ def _get_marker(elem: etree._Element) -> tuple[str, str] | None:
     return (tag, expr)
 
 
-def eval_condition(env: "Environment", expr: str, context: dict) -> bool:
+def eval_condition(env: Environment, expr: str, context: dict) -> bool:
     """Evaluate a Jinja2 boolean expression."""
     try:
-        tmpl = env.from_string(f"{{% if ({expr}) %}}__wf_true__{{% else %}}__wf_false__{{% endif %}}")
+        src = f"{{% if ({expr}) %}}__wf_true__{{% else %}}__wf_false__{{% endif %}}"
+        tmpl = env.from_string(src)
         return tmpl.render(**context) == "__wf_true__"
     except Exception as exc:
         raise RenderError(f"Error evaluating condition: {expr!r}") from exc
 
 
-def eval_iterable(env: "Environment", expr: str, context: dict) -> list:
+def eval_iterable(env: Environment, expr: str, context: dict) -> list:
     """Evaluate a Jinja2 iterable expression and return a list."""
     captured: dict = {}
 
@@ -104,7 +105,7 @@ def _parse_for_expr(expr: str) -> tuple[str, str]:
 def process_elements(
     elements: list[etree._Element],
     context: dict,
-    env: "Environment",
+    env: Environment,
 ) -> list[etree._Element]:
     """Apply Pass 1 (block processing) and Pass 2 (inline rendering) to *elements*.
 
@@ -225,7 +226,7 @@ def _collect_if_branches(
 def _evaluate_if_branches(
     branches: list[tuple[str | None, list[etree._Element]]],
     context: dict,
-    env: "Environment",
+    env: Environment,
 ) -> list[etree._Element]:
     """Evaluate branch conditions and return the body of the first matching branch."""
     for cond, body in branches:

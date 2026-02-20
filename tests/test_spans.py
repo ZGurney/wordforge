@@ -4,11 +4,10 @@ import pytest
 from lxml import etree
 
 from wordforge.jinja_env import make_env
-from wordforge.xml.ns import W, W_BR, W_P, W_PPR, W_R, W_RPR, W_T, XML_SPACE, qn
+from wordforge.xml.ns import W_BR, W_P, W_PPR, W_R, W_RPR, W_T, XML_SPACE, W, qn
 from wordforge.xml.span import (
     Anchor,
     TextSpan,
-    _merge_spans,
     extract_spans,
     render_paragraph,
 )
@@ -153,7 +152,7 @@ def test_tab_inside_run_preserved():
     run = etree.Element(W_R, nsmap={"w": W})
     t1 = etree.SubElement(run, W_T)
     t1.text = "before"
-    tab = etree.SubElement(run, qn("tab"))
+    etree.SubElement(run, qn("tab"))
     t2 = etree.SubElement(run, W_T)
     t2.text = "after"
 
@@ -289,7 +288,7 @@ def test_textspan_equality():
 def test_paragraph_with_ppr_skipped():
     """pPr element inside a paragraph is skipped during span extraction (line 82)."""
     para = etree.Element(W_P, nsmap={"w": W})
-    ppr = etree.SubElement(para, W_PPR)
+    etree.SubElement(para, W_PPR)
     para.append(_make_run("hello"))
 
     spans = extract_spans(para)
@@ -311,7 +310,7 @@ def test_hyperlink_with_non_run_child():
     t.text = "link text"
 
     spans = extract_spans(para)
-    from wordforge.xml.span import HyperlinkSpan, Anchor
+    from wordforge.xml.span import Anchor, HyperlinkSpan
     hl_spans = [s for s in spans if isinstance(s, HyperlinkSpan)]
     assert len(hl_spans) == 1
     anchor_count = sum(1 for s in hl_spans[0].spans if isinstance(s, Anchor))
@@ -319,7 +318,7 @@ def test_hyperlink_with_non_run_child():
 
 
 def test_render_hyperlink_with_template_tag():
-    """Hyperlink containing a template tag is rendered correctly (lines 186-192, 314-318, 349-350)."""
+    """Hyperlink containing a template tag is rendered correctly."""
     para = etree.Element(W_P, nsmap={"w": W})
     hl = etree.SubElement(para, W_HYPERLINK)
     # Add a bookmark anchor inside the hyperlink (to cover line 349)
@@ -400,8 +399,7 @@ def test_merge_adjacent_runs_run_without_t():
     from wordforge.xml.span import _merge_adjacent_runs
 
     para = etree.Element(W_P, nsmap={"w": W})
-    run1 = etree.SubElement(para, W_R)
-    # run1 has NO <w:t> element (edge case)
+    etree.SubElement(para, W_R)  # run with NO <w:t> element (edge case)
     run2 = etree.SubElement(para, W_R)
     t2 = etree.SubElement(run2, W_T)
     t2.text = "text"
@@ -437,22 +435,20 @@ def test_render_block_tag_wordforge_error_reraises():
 
 
 def test_make_run_sets_xml_space_preserve_for_whitespace():
-    """_make_run sets xml:space=preserve when rendered text has leading/trailing space (line 334)."""
+    """_make_run sets xml:space=preserve when rendered text has leading/trailing space."""
     # "  {{ name }}  " → renders to "  Alice  " which has whitespace
     para = _make_para(_make_run("  {{ name }}  "))
     render_paragraph(para, ENV, {"name": "Alice"})
     assert _para_text(para) == "  Alice  "
     # The run's <w:t> must have xml:space=preserve
-    from wordforge.xml.ns import XML_SPACE
     run = para.find(W_R)
     assert run is not None
     assert run.find(W_T).get(XML_SPACE) == "preserve"
 
 
 def test_merge_adjacent_runs_sets_preserve_for_whitespace():
-    """_merge_adjacent_runs sets xml:space=preserve when merged text has leading/trailing whitespace (line 374)."""
+    """_merge_adjacent_runs sets xml:space=preserve for leading/trailing whitespace."""
     from wordforge.xml.span import _merge_adjacent_runs
-    from wordforge.xml.ns import XML_SPACE
 
     para = etree.Element(W_P, nsmap={"w": W})
     run1 = etree.SubElement(para, W_R)

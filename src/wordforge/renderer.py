@@ -10,7 +10,7 @@ from lxml import etree
 
 from .xml.blocks import process_elements
 from .xml.normalise import normalise
-from .xml.ns import W_BODY, W_P, W_SECT_PR
+from .xml.ns import W_BODY, W_SECT_PR
 
 if TYPE_CHECKING:
     from jinja2 import Environment
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 class Renderer:
     """Applies the wordforge processing pipeline to .docx bytes."""
 
-    def __init__(self, env: "Environment") -> None:
+    def __init__(self, env: Environment) -> None:
         self._env = env
 
     def render(self, docx_bytes: bytes, context: dict) -> bytes:

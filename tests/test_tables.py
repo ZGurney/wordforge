@@ -5,7 +5,7 @@ from lxml import etree
 
 from wordforge.exceptions import BlockError
 from wordforge.jinja_env import make_env
-from wordforge.xml.ns import W, W_P, W_R, W_T, W_TC, W_TR, qn
+from wordforge.xml.ns import W_P, W_R, W_T, W_TC, W_TR, W, qn
 from wordforge.xml.tables import process_table
 
 ENV = make_env()
@@ -128,7 +128,7 @@ def test_table_for_loop_row_formatting_preserved():
     # Add row properties to the template row (second row)
     template_row = tbl.findall(W_TR)[1]
     tr_pr = etree.SubElement(template_row, qn("trPr"))
-    cant_split = etree.SubElement(tr_pr, qn("cantSplit"))
+    etree.SubElement(tr_pr, qn("cantSplit"))
 
     process_table(tbl, {"items": ["a", "b"]}, ENV)
 
@@ -216,8 +216,8 @@ def test_table_for_loop_with_tblpr_and_tblgrid():
     """Table with tblPr/tblGrid: rows are inserted after those elements (lines 95-100)."""
     tbl = etree.Element(qn("tbl"), nsmap={"w": W})
     # Add tblPr and tblGrid before rows (common in real Word documents)
-    tbl_pr = etree.SubElement(tbl, qn("tblPr"))
-    tbl_grid = etree.SubElement(tbl, qn("tblGrid"))
+    etree.SubElement(tbl, qn("tblPr"))
+    etree.SubElement(tbl, qn("tblGrid"))
     # Add for loop rows
     tbl.append(_row(_cell("{% for item in items %}")))
     tbl.append(_row(_cell("{{ item }}")))

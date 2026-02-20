@@ -19,7 +19,6 @@ from tests.helpers.docx_builder import (
 )
 from wordforge.exceptions import MissingVariableError
 
-
 # ── Basic rendering ───────────────────────────────────────────────────────────
 
 def test_render_empty_context():
@@ -118,9 +117,10 @@ def test_render_headers_and_footers():
 
 def test_render_split_tag_repaired():
     """A tag split across multiple runs is correctly merged and rendered."""
-    from tests.helpers.docx_builder import _make_run, _make_document_xml, _pack_docx
     from lxml import etree
-    from wordforge.xml.ns import W, W_P, W_R, W_T, qn
+
+    from tests.helpers.docx_builder import _make_document_xml, _pack_docx
+    from wordforge.xml.ns import W_P, W_R, W_T, W
 
     # Build a paragraph with {{ split across runs
     para = etree.Element(W_P, nsmap={"w": W})
@@ -129,7 +129,6 @@ def test_render_split_tag_repaired():
         t = etree.SubElement(r, W_T)
         t.text = part
 
-    from tests.helpers.docx_builder import _make_document_xml, _pack_docx
     doc_xml = _make_document_xml([para])
     docx = _pack_docx(doc_xml)
 

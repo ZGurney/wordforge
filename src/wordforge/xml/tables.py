@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import copy
-import re
 from typing import TYPE_CHECKING
 
 from lxml import etree
 
 from ..exceptions import BlockError
-from .ns import W_P, W_T, W_TC, W_TR, W_TR_PR
+from .ns import W_P, W_TC, W_TR
 
 if TYPE_CHECKING:
     from jinja2 import Environment
@@ -33,14 +32,14 @@ def _row_marker(row: etree._Element) -> tuple[str, str] | None:
     return _get_marker(para)
 
 
-def process_table(table: etree._Element, context: dict, env: "Environment") -> None:
+def process_table(table: etree._Element, context: dict, env: Environment) -> None:
     """Process a table's rows in-place.
 
     Handles {% for %} row-level loops (when the marker is in the first
     paragraph of the first cell of a row).  All other rows are processed
     at the cell/paragraph level.
     """
-    from .blocks import _collect_for_body, _parse_for_expr, eval_iterable, process_elements
+    from .blocks import _parse_for_expr, eval_iterable, process_elements
 
     rows = list(table.findall(W_TR))
     new_rows: list[etree._Element] = []

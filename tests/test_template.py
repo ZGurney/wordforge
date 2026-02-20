@@ -1,6 +1,5 @@
 """Tests for Template schema introspection."""
 
-import pytest
 
 from tests.helpers.docx_builder import make_docx, make_docx_with_header
 from wordforge import Template

@@ -6,14 +6,12 @@ from lxml import etree
 from wordforge.exceptions import BlockError
 from wordforge.jinja_env import make_env
 from wordforge.xml.blocks import (
-    _collect_for_body,
-    _collect_if_branches,
     _get_marker,
     eval_condition,
     eval_iterable,
     process_elements,
 )
-from wordforge.xml.ns import W, W_P, W_R, W_T, qn
+from wordforge.xml.ns import W_P, W_R, W_T, W
 
 ENV = make_env()
 
@@ -428,7 +426,7 @@ def test_stray_marker_at_top_level_skipped():
 
 
 def test_stray_endfor_inside_if_block():
-    """{% endfor %} inside an {% if %} body at depth 0 is treated as body content (lines 215-216)."""
+    """Stray {% endfor %} inside an {% if %} body is treated as body content."""
     elems = [
         _para("{% if True %}"),
         _para("content"),

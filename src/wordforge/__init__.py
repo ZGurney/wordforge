@@ -16,7 +16,6 @@ Document
 """
 
 from pathlib import Path
-from typing import Union
 
 from .document import Document
 from .exceptions import BlockError, MissingVariableError, PdfError, RenderError, WordforgeError
@@ -40,7 +39,7 @@ __version__ = "0.1.0"
 
 
 def render(
-    template: Union[str, Path, bytes],
+    template: str | Path | bytes,
     context: dict,
     *,
     strict: bool = False,

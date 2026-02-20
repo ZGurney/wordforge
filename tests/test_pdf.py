@@ -11,7 +11,6 @@ from wordforge.exceptions import PdfError
 from wordforge.pdf.base import PdfConverter
 from wordforge.pdf.libreoffice import LibreOfficeConverter
 
-
 # ── Custom backend ─────────────────────────────────────────────────────────────
 
 class _FakePdfConverter(PdfConverter):
